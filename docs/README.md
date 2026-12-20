@@ -1,12 +1,13 @@
-# Lichen History CLI
+<div align="center">
+  <img src="../icon/icon.png" alt="Lichen History CLI" width="128" height="128" />
+  <h1>Lichen History CLI</h1>
+  <p><strong>English</strong> | <a href="./README_zh.md">简体中文</a> | <a href="./README_zh_Hant.md">繁體中文</a></p>
+  <p>A multi-platform, bash-like <code>history</code> command mod &amp; server plugin for Minecraft.</p>
+</div>
 
-**English** | [简体中文](./README_zh.md) | [繁體中文](./README_zh_Hant.md)
+Lichen History CLI brings the familiar **bash `history` command** to Minecraft as a mod and server plugin. Browse, search, and re-run commands from the project's **own** log file — vanilla `command_history.txt` and the up/down-arrow buffer are never touched.
 
----
-
-Lichen History CLI brings the familiar **bash `history` command** to Minecraft — as a mod and as a server plugin. Whether you are a server owner, an admin, or a map maker who lives in the console, every command you have run stays a couple of keystrokes away: browse it, search it, re-run it. History is kept in the project's **own** log file, so vanilla `command_history.txt` and the up/down-arrow buffer are never touched.
-
-**Supported platforms** — *mods*: **Fabric**, **NeoForge**, **Forge** · *server plugins*: **CraftBukkit**, **Spigot**, **Paper**, **Purpur**, **Leaves**, **Leaf**, **Folia**, **Sponge** · *proxies*: **Velocity**, **BungeeCord (Waterfall)**.<!-- Exact version ranges are in the [platform table](#-platforms) below. -->
+**Supported platforms** — *mods*: **Fabric (Quilt)**, **NeoForge**, **Forge** · *server plugins*: **CraftBukkit**, **Spigot**, **Paper**, **Purpur**, **Leaves**, **Leaf**, **Folia**, **Sponge** · *proxies*: **Velocity**, **BungeeCord (Waterfall)**.
 
 ## ✨ Features
 
@@ -48,7 +49,7 @@ Lichen History CLI brings the familiar **bash `history` command** to Minecraft �
 
 - **Client**: `/historycliclient` (also `historyclic`, `historycli`) — browse your own command history locally.
 - **Server**: `/historycliserver` (also `historyclis`, `historycliser`) — op-level command for the server history; the shorter `/historyserver` exposes a bash-style subset. The same commands and aliases work identically on the bukkit, paper and sponge builds.
-- **Proxy**: `historycliproxy` / `historyproxy` — command history for the proxy, gated by permission nodes.
+- **Proxy**: `historycliproxy` (also `historyclipro`, `historyclip`) / `historyproxy` (also `historypro`, `historyp`) — command history for the proxy, gated by permission nodes.
 
 ### Arguments
 
@@ -74,6 +75,24 @@ All arguments below belong to the commands listed above. The **full** commands (
 > - The `!` forms are dispatched through the full command, e.g. `/historycliserver !!` or `historycliproxy !5`; proxy consoles do **not** accept a bare `!!`.
 > - Expansion results are what gets recorded — the `!!` request itself is not kept as a literal entry.
 > - Write actions (`-c`/`-w`/`-a`/`-r`/`-d`/`reload`/`!`) need the matching `historycli.*` permission node on server and proxy builds; `historycli.use` only grants read-only listing and help.
+
+---
+
+## 🛠️ Build
+
+- **Prerequisites**: **JDK 25** and the included Gradle Wrapper.
+
+```bash
+# Build all platforms (Linux / macOS)
+./gradlew build
+
+# Build all platforms (Windows PowerShell)
+.\gradlew.ps1 build
+
+# Build a single module (example)
+./gradlew :fabric:build
+./gradlew :paper:build
+```
 
 ---
 

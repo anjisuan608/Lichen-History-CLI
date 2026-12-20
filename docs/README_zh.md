@@ -1,12 +1,13 @@
-# Lichen History CLI
+<div align="center">
+  <img src="../icon/icon.png" alt="Lichen History CLI" width="128" height="128" />
+  <h1>Lichen History CLI</h1>
+  <p><a href="./README.md">English</a> | <strong>简体中文</strong> | <a href="./README_zh_Hant.md">繁體中文</a></p>
+  <p>面向 Minecraft 的多平台类 bash <code>history</code> 命令模组与服务端插件。</p>
+</div>
 
-[English](./README.md) | **简体中文** | [繁體中文](./README_zh_Hant.md)
+Lichen History CLI 把熟悉的 **bash `history` 命令**带进 Minecraft，提供模组与服务端插件两种形态。历史保存在项目**自己**的日志文件里，随时浏览、检索并重跑，原版 `command_history.txt` 与上下键内存历史完全不受影响。
 
----
-
-Lichen History CLI 把熟悉的 **bash `history` 命令** 带进 Minecraft —— 既能作为模组，也能作为服务端插件。无论你是服务器维护者、管理员，还是需要反复执行大量指令的地图作者，你输入过的命令都只差几下按键：浏览它、搜索它、重新执行它。历史记录保存在项目**自己**的日志文件里，原版的 `command_history.txt` 与上下键内存历史完全不受影响。
-
-**支持平台** —— *模组*：**Fabric(Quilt)**、**NeoForge**、**Forge** · *服务端插件*：**CraftBukkit**、**Spigot**、**Paper**、**Purpur**、**Leaves**、**Leaf**、**Folia**、**Sponge** · *代理端*：**Velocity**、**BungeeCord(Waterfall)**。<!-- 具体版本范围见下方[支持平台表](#-支持平台)。 -->
+**支持平台** —— *模组*：**Fabric (Quilt)**、**NeoForge**、**Forge** · *服务端插件*：**CraftBukkit**、**Spigot**、**Paper**、**Purpur**、**Leaves**、**Leaf**、**Folia**、**Sponge** · *代理端*：**Velocity**、**BungeeCord (Waterfall)**。
 
 ## ✨ 特性
 
@@ -48,7 +49,7 @@ Lichen History CLI 把熟悉的 **bash `history` 命令** 带进 Minecraft —�
 
 - **客户端**：`/historycliclient`（别名 `historyclic`、`historycli`）—— 本地浏览自己的命令历史。
 - **服务端**：`/historycliserver`（别名 `historyclis`、`historycliser`）—— op 级命令，管理服务端历史；较短的 `/historyserver` 只提供 bash 标准子集。bukkit、paper、sponge 三个构建的命令与别名**完全一致**。
-- **代理端**：`historycliproxy` / `historyproxy` —— 代理端命令历史，由权限节点控制。
+- **代理端**：`historycliproxy`（别名 `historyclipro`、`historyclip`）/ `historyproxy`（别名 `historypro`、`historyp`）—— 代理端命令历史，由权限节点控制。
 
 ### 参数说明
 
@@ -77,8 +78,26 @@ Lichen History CLI 把熟悉的 **bash `history` 命令** 带进 Minecraft —�
 
 ---
 
+## 🛠️ 构建
+
+- **环境要求**：**JDK 25**，并使用仓库自带的 Gradle Wrapper。
+
+```bash
+# 构建全部平台（Linux / macOS）
+./gradlew build
+
+# 构建全部平台（Windows PowerShell）
+.\gradlew.ps1 build
+
+# 构建单个模块（示例）
+./gradlew :fabric:build
+./gradlew :paper:build
+```
+
+---
+
 ## 📜 许可证
 
 - **代码**：GNU 宽通用公共许可证 v3.0 或更新版本（**LGPL-3.0-or-later**）。
-- **本文档**：知识共享 署名-相同方式共享 4.0（**CC BY-SA 4.0**）。
+- **文档**：知识共享 署名-相同方式共享 4.0（**CC BY-SA 4.0**）。
 - **图标**（`icon/icon.png`）：**CC BY-NC-SA 4.0（禁商业）** —— 与代码许可不同，分发前请阅读 [icon/README.md](../icon/README.md)。

@@ -96,7 +96,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: Lichen History CLI ${{ env.version }}
+          name: LichenHistory CLI - ${{ github.ref_name }}
+          generate_release_notes: true
           draft: false
           prerelease: false
           files: dist/*.jar

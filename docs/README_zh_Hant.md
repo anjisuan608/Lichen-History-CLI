@@ -1,12 +1,13 @@
-# Lichen History CLI
+<div align="center">
+  <img src="../icon/icon.png" alt="Lichen History CLI" width="128" height="128" />
+  <h1>Lichen History CLI</h1>
+  <p><a href="./README.md">English</a> | <a href="./README_zh.md">简体中文</a> | <strong>繁體中文</strong></p>
+  <p>面向 Minecraft 的多平台類 bash <code>history</code> 指令模組與伺服器外掛。</p>
+</div>
 
-[English](./README.md) | [简体中文](./README_zh.md) | **繁體中文**
+Lichen History CLI 把熟悉的 **bash `history` 指令**帶進 Minecraft，提供模組與伺服器外掛兩種形態。歷史保存在專案**自己**的日誌檔裡，隨時瀏覽、檢索並重跑，原版 `command_history.txt` 與上下鍵記憶體歷史完全不受影響。
 
----
-
-Lichen History CLI 把熟悉的 **bash `history` 指令** 帶進 Minecraft —— 既能作為模組，也能作為伺服器外掛。無論你是伺服器維護者、管理員，還是需要反覆執行大量指令的地圖作者，你輸入過的指令都只差幾下按鍵：瀏覽它、搜尋它、重新執行它。歷史紀錄保存在專案**自己**的日誌檔裡，原版的 `command_history.txt` 與上下鍵記憶體歷史完全不受影響。
-
-**支援平台** —— *模組*：**Fabric(Quilt)**、**NeoForge**、**Forge** · *伺服器外掛*：**CraftBukkit**、**Spigot**、**Paper**、**Purpur**、**Leaves**、**Leaf**、**Folia**、**Sponge** · *代理端*：**Velocity**、**BungeeCord(Waterfall)**。<!-- 具體版本範圍見下方[支援平台表](#-支援平台)。-->
+**支援平台** —— *模組*：**Fabric (Quilt)**、**NeoForge**、**Forge** · *伺服器外掛*：**CraftBukkit**、**Spigot**、**Paper**、**Purpur**、**Leaves**、**Leaf**、**Folia**、**Sponge** · *代理端*：**Velocity**、**BungeeCord (Waterfall)**。
 
 ## ✨ 特色
 
@@ -48,7 +49,7 @@ Lichen History CLI 把熟悉的 **bash `history` 指令** 帶進 Minecraft —�
 
 - **用戶端**：`/historycliclient`（別名 `historyclic`、`historycli`）—— 在本機瀏覽自己的指令歷史。
 - **伺服器端**：`/historycliserver`（別名 `historyclis`、`historycliser`）—— op 級指令，管理伺服器歷史；較短的 `/historyserver` 只提供 bash 標準子集。bukkit、paper、sponge 三個構建的指令與別名**完全一致**。
-- **代理端**：`historycliproxy` / `historyproxy` —— 代理端指令歷史，由權限節點控制。
+- **代理端**：`historycliproxy`（別名 `historyclipro`、`historyclip`）/ `historyproxy`（別名 `historypro`、`historyp`）—— 代理端指令歷史，由權限節點控制。
 
 ### 參數說明
 
@@ -77,8 +78,26 @@ Lichen History CLI 把熟悉的 **bash `history` 指令** 帶進 Minecraft —�
 
 ---
 
+## 🛠️ 建置
+
+- **環境需求**：**JDK 25**，並使用倉庫內建的 Gradle Wrapper。
+
+```bash
+# 建置全部平台（Linux / macOS）
+./gradlew build
+
+# 建置全部平台（Windows PowerShell）
+.\gradlew.ps1 build
+
+# 建置單一模組（範例）
+./gradlew :fabric:build
+./gradlew :paper:build
+```
+
+---
+
 ## 📜 授權條款
 
 - **程式碼**：GNU 寬通用公共授權條款 v3.0 或更新版本（**LGPL-3.0-or-later**）。
-- **本文檔**：創用 CC 姓名標示-相同方式分享 4.0（**CC BY-SA 4.0**）。
+- **文檔**：創用 CC 姓名標示-相同方式分享 4.0（**CC BY-SA 4.0**）。
 - **圖示**（`icon/icon.png`）：**CC BY-NC-SA 4.0（禁商業）** —— 與程式碼授權不同，散布前請見 [icon/README.md](../icon/README.md)。
