@@ -27,6 +27,7 @@ public final class HistoryCliFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         readConfig();
+        CustomSuggestionCompat.install();
         CommandRegistrationCallback.EVENT.register(ServerHistoryCommand::register);
 
         if (FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.SERVER) {

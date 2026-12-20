@@ -47,6 +47,7 @@ public final class HistoryCliNeoForge {
 
     public HistoryCliNeoForge(net.neoforged.fml.ModContainer modContainer) {
         readConfig();
+        CustomSuggestionCompat.install();
         NeoForge.EVENT_BUS.register(this);
         if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
             // 客户端专用逻辑整体下沉到 NeoForgeClientHooks：@Mod 类的常量池里不能出现任何客户端类型，

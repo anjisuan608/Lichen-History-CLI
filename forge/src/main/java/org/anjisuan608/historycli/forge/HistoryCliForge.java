@@ -43,6 +43,7 @@ public final class HistoryCliForge {
 
     public HistoryCliForge(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
         readConfig();
+        CustomSuggestionCompat.install();
         ForgeEventBusCompat.addListener(RegisterCommandsEvent.class, this::registerCommands);
         ForgeEventBusCompat.addCancellableListener(CommandEvent.class, this::onCommand);
         ForgeEventBusCompat.addListener(ServerStartedEvent.class, this::onServerStarted);
