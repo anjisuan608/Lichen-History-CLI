@@ -43,6 +43,8 @@ jobs:
             sponge/build/libs/historycli-sponge-*.jar
             velocity/build/libs/historycli-velocity-*.jar
             bungee/build/libs/historycli-bungee-*.jar
+            !**/build/libs/*-sources.jar
+            !**/build/libs/*-javadoc.jar
 
       - name: Upload test reports
         if: always()
@@ -81,7 +83,7 @@ jobs:
       - name: Flatten jars
         run: |
           mkdir -p dist
-          find jars -type f -name '*.jar' -exec cp -vt dist/ {} +
+          find jars -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp -vt dist/ {} +
           ls -l dist/
           count=$(find dist -maxdepth 1 -name '*.jar' | wc -l)
           echo "collected $count jar(s)"
