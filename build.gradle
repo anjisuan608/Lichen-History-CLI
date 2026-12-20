@@ -37,11 +37,28 @@ def resolveVersion = {
     return yearPrefix + '-' + dynamic
 }
 
+def targetMc = project.findProperty('target.version') ?: '26.4'
+def resolvedMcVersion = project.findProperty("minecraft.${targetMc}.version")
+def resolvedNeoForgeVersion = project.findProperty("neoforge.${targetMc}.version")
+def resolvedForgeVersion = project.findProperty("forge.${targetMc}.version")
+def resolvedFabricLoaderVersion = project.findProperty("fabric_loader.${targetMc}.version")
+def resolvedFabricApiVersion = project.findProperty("fabric_api.${targetMc}.version")
+def resolvedModMenuVersion = project.findProperty("modmenu.${targetMc}.version")
+
+if (!resolvedMcVersion || !resolvedNeoForgeVersion || !resolvedForgeVersion
+        || !resolvedFabricLoaderVersion || !resolvedFabricApiVersion || !resolvedModMenuVersion) {
+    throw new GradleException("Unsupported target.version='${targetMc}'. Available: 26.1, 26.2, 26.3, 26.4")
+}
+
 ext {
     fullVersion = resolveVersion()
-    minecraftVersion = providers.gradleProperty('minecraft_version').get()
-    // Fabric 单独的编译目标（最低支持版本），见 gradle.properties 注释
-    minecraftVersionFabric = providers.gradleProperty('minecraft_version_fabric').get()
+    targetMc = targetMc.toString()
+    mcVersion = resolvedMcVersion.toString()
+    neoForgeVersion = resolvedNeoForgeVersion.toString()
+    forgeVersion = resolvedForgeVersion.toString()
+    fabricLoaderVersion = resolvedFabricLoaderVersion.toString()
+    fabricApiVersion = resolvedFabricApiVersion.toString()
+    modMenuVersion = resolvedModMenuVersion.toString()
     modId = providers.gradleProperty('mod_id').get()
     modName = providers.gradleProperty('mod_name').get()
 }
@@ -53,6 +70,10 @@ subprojects {
     // 分组统一取自 gradle.properties 的 mod_group_id，避免两处各写一份
     group = providers.gradleProperty('mod_group_id').get()
     version = rootProject.ext.fullVersion
+
+    java {
+        withSourcesJar()
+    }
 
     repositories {
         mavenCentral()

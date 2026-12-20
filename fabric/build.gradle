@@ -45,15 +45,19 @@ configurations {
 loom.nestJars(tasks.named("jar"), configurations.jarInJar)
 
 dependencies {
-    // 用 Fabric 的最低支持版本编译（26.1.2），而非全局的 minecraft_version（26.2，
-    // 那个同时被 forge 用作构件坐标）。见 gradle.properties 里 minecraft_version_fabric 的注释。
-    minecraft "com.mojang:minecraft:${rootProject.ext.minecraftVersionFabric}"
-    implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    // 版本由根 build.gradle 按 target.version 解析（默认 26.4 -> 26.4.1）
+    minecraft "com.mojang:minecraft:${rootProject.ext.mcVersion}"
+    implementation "net.fabricmc:fabric-loader:${rootProject.ext.fabricLoaderVersion}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.ext.fabricApiVersion}"
 
     jarInJar project(':common')
     implementation project(':common')
-    compileOnly 'com.terraformersmc:modmenu:20.0.1'
+    compileOnly "com.terraformersmc:modmenu:${rootProject.ext.modMenuVersion}"
+}
+
+tasks.named('sourcesJar') {
+    from sourceSets.client.allSource
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 processResources {

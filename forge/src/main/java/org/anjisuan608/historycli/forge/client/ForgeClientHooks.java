@@ -1,7 +1,12 @@
 package org.anjisuan608.historycli.forge.client;
 
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.event.ClientChatEvent;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.anjisuan608.historycli.HistoryCommandHandler;
+import org.anjisuan608.historycli.forge.ForgeEventBusCompat;
 import org.anjisuan608.historycli.forge.HistoryCliForge;
 
 /**
@@ -31,9 +36,16 @@ public final class ForgeClientHooks {
      * <p>只允许由 {@code HistoryCliForge} 构造器在 {@code FMLEnvironment.dist.isClient()} 为真时调用；
      * 专用服务器上该分支不执行，本类就不会被加载。</p>
      */
-    public static void registerClient() {
-        MinecraftForge.EVENT_BUS.register(ForgeClientEvents.INSTANCE);
-        MinecraftForge.registerConfigScreen(parent -> new HistoryConfigScreen(parent));
+    public static void registerClient(FMLJavaModLoadingContext context) {
+        ForgeEventBusCompat.addCancellableListener(ClientChatEvent.class, ForgeClientEvents.INSTANCE::onClientChat);
+        ForgeEventBusCompat.addListener(RegisterClientCommandsEvent.class, ForgeClientEvents.INSTANCE::onRegisterClientCommands);
+        ForgeEventBusCompat.addListener(ClientPlayerNetworkEvent.LoggingOut.class, ForgeClientEvents.INSTANCE::onLogout);
+        context.registerExtensionPoint(
+                ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory(
+                        (mc, parent) -> new HistoryConfigScreen(parent)
+                )
+        );
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             // isDirty 短路：没有新行时不必做一次全量快照 + fsync（尤其关机路径）
             if (HistoryCliForge.clientStore != null && HistoryCliForge.clientStore.isDirty()) {

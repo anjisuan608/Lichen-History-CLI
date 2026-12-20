@@ -18,7 +18,7 @@ configurations {
 }
 
 neoForge {
-    version = rootProject.neo_version
+    version = rootProject.ext.neoForgeVersion
     runs {
         client {
             client()

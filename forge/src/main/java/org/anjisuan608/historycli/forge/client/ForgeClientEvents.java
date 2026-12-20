@@ -1,6 +1,5 @@
 package org.anjisuan608.historycli.forge.client;
 
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import org.anjisuan608.historycli.forge.HistoryCliForge;
 
 /**
@@ -36,15 +35,14 @@ public final class ForgeClientEvents {
      *   <li>普通聊天文本 → <b>不记录</b>。历史只存命令，聊天内容属隐私，不能混进来。</li>
      * </ul>
      */
-    @SubscribeEvent
-    public void onClientChat(net.minecraftforge.client.event.ClientChatEvent event) {
+    public boolean onClientChat(net.minecraftforge.client.event.ClientChatEvent event) {
         String message = event.getMessage();
         if (message == null || message.isEmpty()) {
-            return;
+            return false;
         }
         if (message.startsWith("!")) {
             if (!org.anjisuan608.historycli.HistoryCommandHandler.isBangRequest(message)) {
-                return;   // 不是展开请求 → 原样作为聊天发出
+                return false;   // 不是展开请求 → 原样作为聊天发出
             }
             String expanded = org.anjisuan608.historycli.forge.client.ForgeClientHooks.interceptClientCommand(message);
             // 抑制原输入（展开失败时也不要把字面量 `!!` 当聊天发出去）
@@ -55,17 +53,17 @@ public final class ForgeClientEvents {
                     mc.player.connection.sendCommand(expanded);
                 }
             }
-            return;
+            return false;
         }
         if (message.startsWith("/")) {
             // 这里**进不来**：以 `/` 开头的输入走 `sendCommand`，`ClientChatEvent` 只由
             // `sendChat` 触发；`/` 的记录由 ClientPacketListenerMixin 负责。
             // 保留此分支只会误导读者，且一旦该事件将来对 `/` 生效就会与 mixin 双重记录。
-            return;
+            return false;
         }
+        return false;
     }
 
-    @SubscribeEvent
     public void onRegisterClientCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent event) {
         HistoryCliForge.initClientStore();
         org.anjisuan608.historycli.forge.client.ForgeClientCommand.register(
@@ -82,7 +80,6 @@ public final class ForgeClientEvents {
      * 本类只在客户端 dist 被 {@link org.anjisuan608.historycli.forge.client.ForgeClientHooks}
      * 注册，专用服务器不会加载它。</p>
      */
-    @SubscribeEvent
     public void onLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         // isDirty 短路：没有新行时不必做一次全量快照 + fsync
         if (HistoryCliForge.clientStore != null && HistoryCliForge.clientStore.isDirty()) {

@@ -5,7 +5,7 @@
 name: LichenHistoryCli
 version: '${version}'
 main: org.anjisuan608.historycli.paper.PaperHistoryPlugin
-# 必须 <= 实际支持的最低 Paper 版本：本插件声明支持 26.1.x ~ 26.3，故取 26.1。
+# 必须 <= 实际支持的最低 Paper 版本：本插件声明支持 26.1.x ~ 26.4.1，故取 26.1。
 api-version: '26.1'
 authors:
   - anjisuan608

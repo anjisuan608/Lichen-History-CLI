@@ -24,7 +24,7 @@ repositories {
 }
 
 dependencies {
-    implementation minecraft.dependency("net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.forge_version}")
+    implementation minecraft.dependency("net.minecraftforge:forge:${rootProject.ext.mcVersion}-${rootProject.ext.forgeVersion}")
     annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
 
     shade project(':common')

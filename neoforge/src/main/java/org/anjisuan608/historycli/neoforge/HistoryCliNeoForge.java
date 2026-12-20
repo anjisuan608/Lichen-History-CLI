@@ -78,10 +78,10 @@ public final class HistoryCliNeoForge {
         // 每条命令（含原版命令）都会先过这里：异常一旦逃逸，原版只回一句 command.failed、
         // 且日志里不留堆栈，表现出来就是"全局所有命令都执行出错"（Forge 侧真机实测踩过）。
         try {
-            if (serverStore == null || event.getParseResults() == null) {
+            if (serverStore == null) {
                 return;
             }
-            String cmd = event.getParseResults().getReader().getString();
+            String cmd = org.anjisuan608.historycli.HistoryCommandHandler.extractCommandFromEvent(event);
             if (cmd == null || cmd.isEmpty() || cmd.startsWith("!")) {
                 return;
             }

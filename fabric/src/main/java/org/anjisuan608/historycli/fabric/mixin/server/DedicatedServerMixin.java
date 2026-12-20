@@ -1,6 +1,5 @@
 package org.anjisuan608.historycli.fabric.mixin.server;
 
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.dedicated.DedicatedServer;
 import org.anjisuan608.historycli.HistoryStore;
 import org.anjisuan608.historycli.fabric.HistoryCliFabric;
@@ -18,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class DedicatedServerMixin {
 
     @Inject(method = "handleConsoleInput", at = @At("HEAD"), cancellable = true)
-    private void historycli$expand(String msg, CommandSourceStack source, CallbackInfo ci) {
+    private void historycli$expand(String msg, CallbackInfo ci) {
         if (msg == null || msg.isEmpty()) {
             return;
         }
@@ -45,7 +44,7 @@ public abstract class DedicatedServerMixin {
             ci.cancel();
             return;
         }
-        ((DedicatedServer) (Object) this).handleConsoleInput(expanded, source);
+        ((DedicatedServer) (Object) this).handleConsoleInput(expanded);
         ci.cancel();
     }
 }

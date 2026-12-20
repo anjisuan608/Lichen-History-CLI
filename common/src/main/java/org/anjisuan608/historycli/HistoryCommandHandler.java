@@ -327,6 +327,47 @@ public abstract class HistoryCommandHandler {
         return command != null && command.startsWith("/") ? command.substring(1) : command;
     }
 
+    /**
+     * 跨版本提取 {@code CommandEvent} 中的原始命令字符串。
+     * <p>通过反射调用 {@code getParseResults()}，避免返回类型在 MC 26.1~26.3
+     * （Brigadier {@code ParseResults}）与 MC 26.4+（{@code ParseBox$Result}）之间变化导致
+     * {@link NoSuchMethodError}。</p>
+     */
+    public static String extractCommandFromEvent(Object event) {
+        if (event == null) {
+            return null;
+        }
+        Object parseResults;
+        try {
+            parseResults = event.getClass().getMethod("getParseResults").invoke(event);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+        if (parseResults == null) {
+            return null;
+        }
+        try {
+            // MC 26.4+: ParseBox$Result#commandString()
+            Object val = parseResults.getClass().getMethod("commandString").invoke(parseResults);
+            return val instanceof String s ? s : null;
+        } catch (NoSuchMethodException ignored) {
+            // Fall through to MC 26.1~26.3 Brigadier ParseResults
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+        try {
+            // MC 26.1~26.3: ParseResults#getReader().getString()
+            Object reader = parseResults.getClass().getMethod("getReader").invoke(parseResults);
+            if (reader == null) {
+                return null;
+            }
+            Object val = reader.getClass().getMethod("getString").invoke(reader);
+            return val instanceof String s ? s : null;
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
     private void list(int count) {
         List<String> snapshot = store().snapshot();
         int total = snapshot.size();

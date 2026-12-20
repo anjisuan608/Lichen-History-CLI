@@ -4,12 +4,10 @@ import com.google.gson.JsonObject;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.CommandEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import org.anjisuan608.historycli.HistoryCliConfigIO;
@@ -45,18 +43,20 @@ public final class HistoryCliForge {
 
     public HistoryCliForge(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
         readConfig();
-        MinecraftForge.EVENT_BUS.register(this);
+        ForgeEventBusCompat.addListener(RegisterCommandsEvent.class, this::registerCommands);
+        ForgeEventBusCompat.addCancellableListener(CommandEvent.class, this::onCommand);
+        ForgeEventBusCompat.addListener(ServerStartedEvent.class, this::onServerStarted);
+        ForgeEventBusCompat.addListener(ServerStoppingEvent.class, this::onServerStopping);
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             // 客户端专用逻辑整体下沉到 ForgeClientHooks：@Mod 类的常量池里不能出现任何客户端类型，
             // 否则专用服务器在构造 @Mod 类时就会因解析 Screen 直接崩（真机实测踩过，详见 ForgeClientHooks 类注释）。
-            org.anjisuan608.historycli.forge.client.ForgeClientHooks.registerClient();
+            org.anjisuan608.historycli.forge.client.ForgeClientHooks.registerClient(context);
         }
     }
 
     // 客户端的 ! 展开拦截已移至 client.ForgeClientHooks#interceptClientCommand：
     // 服务端可达的 @Mod 类里不能出现 Minecraft/Screen 等客户端类型（否则专用服务器加载即崩）。
 
-    @SubscribeEvent
     public void registerCommands(RegisterCommandsEvent event) {
         Commands.CommandSelection selection = event.getCommandSelection();
         boolean integrated = selection == Commands.CommandSelection.INTEGRATED;
@@ -71,25 +71,24 @@ public final class HistoryCliForge {
         ForgeServerCommand.register(event.getDispatcher(), event.getBuildContext(), false);
     }
 
-    @SubscribeEvent
-    public void onCommand(CommandEvent event) {
+    public boolean onCommand(CommandEvent event) {
         // 每条命令（含原版命令）都会先过这里：异常一旦逃逸，原版只回一句 command.failed、
         // 且日志里不留堆栈，表现出来就是"全局所有命令都执行出错"（真机实测踩过）。
         try {
-            if (serverStore == null || event.getParseResults() == null) {
-                return;
+            if (serverStore == null) {
+                return false;
             }
-            String cmd = event.getParseResults().getReader().getString();
+            String cmd = HistoryCommandHandler.extractCommandFromEvent(event);
             if (cmd == null || cmd.isEmpty() || cmd.startsWith("!")) {
-                return;
+                return false;
             }
             serverStore.add(cmd);
         } catch (Throwable t) {
             LOGGER.error("[lichenhistorycli] CommandEvent listener threw", t);
         }
+        return false;
     }
 
-    @SubscribeEvent
     public void onServerStarted(ServerStartedEvent event) {
         MinecraftServer server = event.getServer();
         if (server == null || !server.isSingleplayer()) {
@@ -127,7 +126,6 @@ public final class HistoryCliForge {
         serverStore = null;
     }
 
-    @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
         if (serverStore != null) {
             // 停服落盘绝不能让异常中断停服序列：磁盘满/只读时 write() 会抛 UncheckedIOException
