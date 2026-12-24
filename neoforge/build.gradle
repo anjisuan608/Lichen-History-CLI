@@ -64,9 +64,9 @@ processResources {
                 'neo_version_min': rootProject.neo_version_min,
                 'minecraft_version_range': rootProject.minecraft_version_range
     }
-    from(rootProject.file('icon')) {
-        // icon/README.md 是许可说明，不该被打进产物
-        exclude 'README.md'
+    // 仅将 256x256 图标作为 icon.png 打进产物，排除其它尺寸与 README.md
+    from(rootProject.file('icon/icon-256x256.png')) {
+        rename { 'icon.png' }
     }
     from(rootProject.file('lang')) {
         into('assets/' + rootProject.ext.modId + '/lang')
