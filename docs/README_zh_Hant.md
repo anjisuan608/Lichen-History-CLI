@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../icon/icon.png" alt="Lichen History CLI" width="128" height="128" />
+  <img src="../icon/icon-256x256.png" alt="Lichen History CLI" width="128" height="128" />
   <h1>Lichen History CLI</h1>
   <p><a href="./README.md">English</a> | <a href="./README_zh.md">简体中文</a> | <strong>繁體中文</strong></p>
   <p>面向 Minecraft 的多平台類 bash <code>history</code> 指令模組與伺服器外掛。</p>
@@ -100,4 +100,4 @@ Lichen History CLI 把熟悉的 **bash `history` 指令**帶進 Minecraft，提�
 
 - **程式碼**：GNU 寬通用公共授權條款 v3.0 或更新版本（**LGPL-3.0-or-later**）。
 - **文檔**：創用 CC 姓名標示-相同方式分享 4.0（**CC BY-SA 4.0**）。
-- **圖示**（`icon/icon.png`）：**CC BY-NC-SA 4.0（禁商業）** —— 與程式碼授權不同，散布前請見 [icon/README.md](../icon/README.md)。
+- **圖示**（`icon/icon-*.png`）：**CC BY-NC-SA 4.0（禁商業）** —— 與程式碼授權不同，散布前請見 [icon/README.md](../icon/README.md)。

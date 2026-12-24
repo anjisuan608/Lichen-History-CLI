@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../icon/icon.png" alt="Lichen History CLI" width="128" height="128" />
+  <img src="../icon/icon-256x256.png" alt="Lichen History CLI" width="128" height="128" />
   <h1>Lichen History CLI</h1>
   <p><strong>English</strong> | <a href="./README_zh.md">简体中文</a> | <a href="./README_zh_Hant.md">繁體中文</a></p>
   <p>A multi-platform, bash-like <code>history</code> command mod &amp; server plugin for Minecraft.</p>
@@ -100,4 +100,4 @@ All arguments below belong to the commands listed above. The **full** commands (
 
 - **Code**: GNU Lesser General Public License v3.0 or later (**LGPL-3.0-or-later**).
 - **Documentation**: Creative Commons Attribution-ShareAlike 4.0 (**CC BY-SA 4.0**).
-- **Icon** (`icon/icon.png`): **CC BY-NC-SA 4.0 (non-commercial)** — this differs from the code license; see [icon/README.md](../icon/README.md) before redistributing.
+- **Icon** (`icon/icon-*.png`): **CC BY-NC-SA 4.0 (non-commercial)** — this differs from the code license; see [icon/README.md](../icon/README.md) before redistributing.

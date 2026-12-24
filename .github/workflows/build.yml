@@ -19,7 +19,7 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: 'liberica'
           java-version: '25'
 
       - name: Setup Gradle
@@ -28,23 +28,86 @@ jobs:
       - name: Build with Gradle
         run: bash ./gradlew build
 
-      - name: Upload artifacts
+      # 先统一收集并平铺到 build/ci-artifacts，避免 upload-artifact@v4 保留
+      # <模块>/build/libs/ 嵌套目录结构（既方便按单平台拆包上传，也让 Release 直接挂扁平 jar）
+      - name: Collect artifacts
+        run: |
+          mkdir -p build/ci-artifacts
+          find fabric/build/libs neoforge/build/libs forge/build/libs \
+            bukkit/build/libs paper/build/libs sponge/build/libs \
+            velocity/build/libs bungee/build/libs \
+            -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' \
+            -exec cp -vt build/ci-artifacts/ {} +
+          ls -la build/ci-artifacts
+          count=$(find build/ci-artifacts -maxdepth 1 -name '*.jar' | wc -l)
+          echo "collected $count jar(s)"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::没有收集到任何 jar，构建产物为空"
+            exit 1
+          fi
+
+      - name: Upload all artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: historycli-jars
-          # 一个 jar 都没产出时必须让 CI 失败，否则会静默发布空 release
+          name: historycli-all
           if-no-files-found: error
-          path: |
-            fabric/build/libs/historycli-fabric-*.jar
-            neoforge/build/libs/historycli-neoforge-*.jar
-            forge/build/libs/historycli-forge-*.jar
-            bukkit/build/libs/historycli-bukkit-*.jar
-            paper/build/libs/historycli-paper-*.jar
-            sponge/build/libs/historycli-sponge-*.jar
-            velocity/build/libs/historycli-velocity-*.jar
-            bungee/build/libs/historycli-bungee-*.jar
-            !**/build/libs/*-sources.jar
-            !**/build/libs/*-javadoc.jar
+          path: build/ci-artifacts/*.jar
+
+      - name: Upload Fabric artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historycli-fabric
+          if-no-files-found: error
+          path: build/ci-artifacts/historycli-fabric-*.jar
+
+      - name: Upload NeoForge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historycli-neoforge
+          if-no-files-found: error
+          path: build/ci-artifacts/historycli-neoforge-*.jar
+
+      - name: Upload Forge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historycli-forge
+          if-no-files-found: error
+          path: build/ci-artifacts/historycli-forge-*.jar
+
+      - name: Upload Bukkit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historycli-bukkit
+          if-no-files-found: error
+          path: build/ci-artifacts/historycli-bukkit-*.jar
+
+      - name: Upload Paper artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historycli-paper
+          if-no-files-found: error
+          path: build/ci-artifacts/historycli-paper-*.jar
+
+      - name: Upload Sponge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historycli-sponge
+          if-no-files-found: error
+          path: build/ci-artifacts/historycli-sponge-*.jar
+
+      - name: Upload Velocity artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historycli-velocity
+          if-no-files-found: error
+          path: build/ci-artifacts/historycli-velocity-*.jar
+
+      - name: Upload Bungee artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: historycli-bungee
+          if-no-files-found: error
+          path: build/ci-artifacts/historycli-bungee-*.jar
 
       - name: Upload test reports
         if: always()
@@ -64,39 +127,30 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
-          name: historycli-jars
-          path: jars
+          name: historycli-all
+          path: dist
 
-      - name: Extract version from tag
+      - name: Verify downloaded artifacts
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          echo "version=$VERSION" >> "$GITHUB_ENV"
-
-      # ⚠️ upload-artifact@v4 以所有搜索路径的**最小公共祖先**作为 artifact 根目录 ——
-      # 本项目 8 个模块分处 8 个不同的顶层目录，公共祖先即仓库根，因此 artifact 内部是
-      # `<模块>/build/libs/*.jar` 的嵌套结构；download 到 jars/ 后是
-      # `jars/<模块>/build/libs/*.jar`，而非扁平的 `jars/*.jar`。
-      # v0.1.0 的 Release 就因此一个 jar 都没挂上（action 日志：
-      # `Pattern 'jars/*.jar' does not match any files`），只剩 GitHub 自动的源码包。
-      # 这里显式平铺一层，附件名即为干净的 `historycli-<loader>-<version>.jar`。
-      # （cp 用 `-t` 把目标放前面，才能用 `-exec ... {} +` 的批量形式、免去 `\;` 转义。）
-      - name: Flatten jars
-        run: |
-          mkdir -p dist
-          find jars -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp -vt dist/ {} +
-          ls -l dist/
+          ls -la dist/
           count=$(find dist -maxdepth 1 -name '*.jar' | wc -l)
-          echo "collected $count jar(s)"
+          echo "downloaded $count jar(s)"
           if [ "$count" -eq 0 ]; then
             echo "::error::artifact 里没有找到任何 jar，Release 附件会是空的"
             exit 1
           fi
 
+      - name: Prepare Release title
+        run: |
+          YY=$(date +%y)
+          CLEAN_TAG=${GITHUB_REF_NAME#v}
+          echo "RELEASE_TITLE=Lichen History CLI - v${YY}-${CLEAN_TAG}" >> "$GITHUB_ENV"
+
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: LichenHistory CLI - ${{ github.ref_name }}
+          name: ${{ env.RELEASE_TITLE }}
           generate_release_notes: true
           draft: false
           prerelease: false
